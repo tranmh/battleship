@@ -36,6 +36,29 @@
                 <button class="btn mode-btn" id="vs-player">vs Player</button>
                 <button class="btn mode-btn" id="online-multiplayer" disabled>Online Multiplayer</button>
             </div>
+            
+            <!-- AI Difficulty Selection -->
+            <div id="difficulty-selection" class="difficulty-selection hidden">
+                <h3 id="difficulty-title">Choose AI Difficulty</h3>
+                <div class="difficulty-buttons">
+                    <button class="btn difficulty-btn" id="difficulty-easy" data-difficulty="easy">
+                        <span class="difficulty-name">Easy</span>
+                        <span class="difficulty-desc">Random attacks, basic ship placement</span>
+                    </button>
+                    <button class="btn difficulty-btn active" id="difficulty-medium" data-difficulty="medium">
+                        <span class="difficulty-name">Medium</span>
+                        <span class="difficulty-desc">Smart hunting, strategic placement</span>
+                    </button>
+                    <button class="btn difficulty-btn" id="difficulty-hard" data-difficulty="hard">
+                        <span class="difficulty-name">Hard</span>
+                        <span class="difficulty-desc">Probability-based AI, optimal strategy</span>
+                    </button>
+                </div>
+                <div class="difficulty-actions">
+                    <button class="btn" id="start-computer-game">Start Game</button>
+                    <button class="btn secondary" id="back-to-modes">Back</button>
+                </div>
+            </div>
         </div>
 
         <div id="online-setup" class="online-setup hidden">
@@ -101,6 +124,9 @@
                 <div class="player-section" id="player2-section">
                     <div class="turn-indicator hidden" id="player2-turn">Your Turn</div>
                     <h3 class="player-title" id="player2-title">Player 2</h3>
+                    <div class="difficulty-indicator hidden" id="difficulty-indicator">
+                        <span id="current-difficulty">Medium</span> AI
+                    </div>
                     <div id="player2-board" class="board"></div>
                     <div id="player2-stats" class="stats"></div>
                 </div>

@@ -13,6 +13,15 @@ class UIManager {
                 vsComputer: 'vs Computer',
                 vsPlayer: 'vs Player',
                 onlineMultiplayer: 'Online Multiplayer',
+                chooseDifficulty: 'Choose AI Difficulty',
+                difficultyEasy: 'Easy',
+                difficultyMedium: 'Medium',
+                difficultyHard: 'Hard',
+                difficultyEasyDesc: 'Random attacks, basic ship placement',
+                difficultyMediumDesc: 'Smart hunting, strategic placement',
+                difficultyHardDesc: 'Probability-based AI, optimal strategy',
+                startGame: 'Start Game',
+                back: 'Back',
                 player1: 'Player 1',
                 player2: 'Player 2',
                 computer: 'Computer',
@@ -20,7 +29,6 @@ class UIManager {
                 autoPlace: 'Auto Place',
                 rotateShip: 'Rotate Ship',
                 clearAll: 'Clear All',
-                startGame: 'Start Game',
                 newGame: 'New Game',
                 saveGame: 'Save Game',
                 loadGame: 'Load Game',
@@ -59,6 +67,15 @@ class UIManager {
                 vsComputer: 'vs Computer',
                 vsPlayer: 'vs Spieler',
                 onlineMultiplayer: 'Online Mehrspieler',
+                chooseDifficulty: 'KI-Schwierigkeit Wählen',
+                difficultyEasy: 'Einfach',
+                difficultyMedium: 'Mittel',
+                difficultyHard: 'Schwer',
+                difficultyEasyDesc: 'Zufällige Angriffe, einfache Schiffsplatzierung',
+                difficultyMediumDesc: 'Intelligente Jagd, strategische Platzierung',
+                difficultyHardDesc: 'Wahrscheinlichkeits-KI, optimale Strategie',
+                startGame: 'Spiel Starten',
+                back: 'Zurück',
                 player1: 'Spieler 1',
                 player2: 'Spieler 2',
                 computer: 'Computer',
@@ -66,7 +83,6 @@ class UIManager {
                 autoPlace: 'Auto Platzieren',
                 rotateShip: 'Schiff Drehen',
                 clearAll: 'Alle Löschen',
-                startGame: 'Spiel Starten',
                 newGame: 'Neues Spiel',
                 saveGame: 'Spiel Speichern',
                 loadGame: 'Spiel Laden',
@@ -116,9 +132,16 @@ class UIManager {
         document.getElementById('load-game').addEventListener('click', () => this.game.loadGame());
         
         // Game mode selection
-        document.getElementById('vs-computer').addEventListener('click', () => this.game.startGameMode('computer'));
+        document.getElementById('vs-computer').addEventListener('click', () => this.showDifficultySelection());
         document.getElementById('vs-player').addEventListener('click', () => this.game.startGameMode('player'));
         document.getElementById('online-multiplayer').addEventListener('click', () => this.game.startOnlineMode());
+        
+        // Difficulty selection
+        document.getElementById('difficulty-easy').addEventListener('click', () => this.selectDifficulty('easy'));
+        document.getElementById('difficulty-medium').addEventListener('click', () => this.selectDifficulty('medium'));
+        document.getElementById('difficulty-hard').addEventListener('click', () => this.selectDifficulty('hard'));
+        document.getElementById('start-computer-game').addEventListener('click', () => this.startComputerGame());
+        document.getElementById('back-to-modes').addEventListener('click', () => this.hideDifficultySelection());
         
         // Ship placement controls
         document.getElementById('auto-place').addEventListener('click', () => this.game.autoPlaceShips());
@@ -188,6 +211,17 @@ class UIManager {
         document.getElementById('transition-message').textContent = t.handDevice;
         document.getElementById('continue-game').textContent = t.continue;
         
+        // Difficulty selection elements
+        document.getElementById('difficulty-title').textContent = t.chooseDifficulty;
+        document.querySelector('#difficulty-easy .difficulty-name').textContent = t.difficultyEasy;
+        document.querySelector('#difficulty-medium .difficulty-name').textContent = t.difficultyMedium;
+        document.querySelector('#difficulty-hard .difficulty-name').textContent = t.difficultyHard;
+        document.querySelector('#difficulty-easy .difficulty-desc').textContent = t.difficultyEasyDesc;
+        document.querySelector('#difficulty-medium .difficulty-desc').textContent = t.difficultyMediumDesc;
+        document.querySelector('#difficulty-hard .difficulty-desc').textContent = t.difficultyHardDesc;
+        document.getElementById('start-computer-game').textContent = t.startGame;
+        document.getElementById('back-to-modes').textContent = t.back;
+        
         // Online multiplayer elements
         document.getElementById('online-title').textContent = t.onlineMultiplayer;
         document.getElementById('name-label').textContent = t.enterName.replace('Please ', '').replace('Bitte ', '') + ':';
@@ -199,6 +233,7 @@ class UIManager {
         
         this.updatePlayerTitles();
         this.updateShipList();
+        this.updateDifficultyDisplay();
     }
 
     updatePlayerTitles() {
@@ -215,6 +250,62 @@ class UIManager {
         }
     }
 
+    // Difficulty selection methods
+    showDifficultySelection() {
+        document.getElementById('difficulty-selection').classList.remove('hidden');
+        document.querySelector('.mode-selection').classList.add('hidden');
+        document.getElementById('setup-title').textContent = this.translations[this.game.currentLanguage].chooseDifficulty;
+    }
+
+    hideDifficultySelection() {
+        document.getElementById('difficulty-selection').classList.add('hidden');
+        document.querySelector('.mode-selection').classList.remove('hidden');
+        document.getElementById('setup-title').textContent = this.translations[this.game.currentLanguage].chooseMode;
+    }
+
+    selectDifficulty(difficulty) {
+        // Update active button
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.getElementById(`difficulty-${difficulty}`).classList.add('active');
+        
+        // Set game difficulty
+        this.game.setDifficulty(difficulty);
+    }
+
+    startComputerGame() {
+        this.hideDifficultySelection();
+        this.game.startGameMode('computer');
+    }
+
+    updateDifficultyDisplay() {
+        const difficultyIndicator = document.getElementById('difficulty-indicator');
+        const currentDifficultySpan = document.getElementById('current-difficulty');
+        
+        if (this.game.gameMode === 'computer') {
+            const t = this.translations[this.game.currentLanguage];
+            let difficultyText = '';
+            
+            switch (this.game.difficulty) {
+                case 'easy':
+                    difficultyText = t.difficultyEasy;
+                    break;
+                case 'medium':
+                    difficultyText = t.difficultyMedium;
+                    break;
+                case 'hard':
+                    difficultyText = t.difficultyHard;
+                    break;
+            }
+            
+            currentDifficultySpan.textContent = difficultyText;
+            difficultyIndicator.classList.remove('hidden');
+        } else {
+            difficultyIndicator.classList.add('hidden');
+        }
+    }
+
     // Screen management
     showGameSetup() {
         document.getElementById('game-setup').classList.remove('hidden');
@@ -223,6 +314,7 @@ class UIManager {
         document.getElementById('game-over').classList.add('hidden');
         document.getElementById('transition-screen').classList.add('hidden');
         document.getElementById('online-setup').classList.add('hidden');
+        this.hideDifficultySelection();
     }
 
     showGameArea() {
@@ -230,6 +322,7 @@ class UIManager {
         document.getElementById('game-area').classList.remove('hidden');
         document.getElementById('ship-placement').classList.remove('hidden');
         this.updatePlayerTitles();
+        this.updateDifficultyDisplay();
     }
 
     showShipPlacement() {
