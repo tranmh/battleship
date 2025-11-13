@@ -2,42 +2,21 @@
 Description=Battleship Game Server
 Documentation=https://github.com/yourusername/battleship
 After=network.target
-Wants=network.target
 
 [Service]
 Type=simple
-#User=battleship
-#Group=battleship
 WorkingDirectory=/opt/battleship
 ExecStart=/opt/battleship/main
 Restart=always
-RestartSec=10
+RestartSec=5
 KillMode=mixed
 KillSignal=SIGTERM
 TimeoutStopSec=30
 
-# Environment variables for TLS certificates
+# Optional: If TLS certs are required by the binary
 Environment=TLS_CERT_FILE=/opt/battleship/certs/server.crt
 Environment=TLS_KEY_FILE=/opt/battleship/certs/server.key
 
-# Security settings
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=true
-ReadWritePaths=/opt/battleship/logs
-ProtectKernelTunables=true
-ProtectKernelModules=true
-ProtectControlGroups=true
-RestrictRealtime=true
-RestrictNamespaces=true
-LockPersonality=true
-MemoryDenyWriteExecute=true
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-SystemCallFilter=@system-service
-SystemCallErrorNumber=EPERM
-
-# Logging
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=battleship

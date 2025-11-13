@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/tls"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"log"
 	"math/rand"
@@ -615,6 +616,11 @@ func securityMiddleware(next http.Handler) http.Handler {
 }
 
 func main() {
+	// Command line flags
+	port := flag.String("port", "4040", "HTTP port to listen on")
+	httpsPort := flag.String("https-port", "4443", "HTTPS port to listen on (if TLS certificates are available)")
+	flag.Parse()
+
 	rand.Seed(time.Now().UnixNano())
 
 	r := mux.NewRouter()
@@ -642,10 +648,6 @@ func main() {
 	// Serve other static files
 	r.PathPrefix("/static/").Handler(http.StripPrefix("/static/", http.FileServer(http.Dir("./static/"))))
 
-	// Configuration
-	port := "8080"
-	httpsPort := "8443"
-	
 	// Get certificate paths from environment variables or use defaults
 	certFile := os.Getenv("TLS_CERT_FILE")
 	keyFile := os.Getenv("TLS_KEY_FILE")
@@ -660,12 +662,12 @@ func main() {
 	// Check if certificate files exist
 	if _, err := os.Stat(certFile); os.IsNotExist(err) {
 		log.Printf("Certificate file %s not found, running HTTP only", certFile)
-		log.Printf("Battleship server starting on HTTP port %s", port)
-		log.Printf("WebSocket endpoint: ws://localhost:%s/ws", port)
-		log.Printf("Health check: http://localhost:%s/health", port)
-		log.Printf("Game available at: http://localhost:%s/", port)
-		
-		if err := http.ListenAndServe(":"+port, r); err != nil {
+		log.Printf("Battleship server starting on HTTP port %s", *port)
+		log.Printf("WebSocket endpoint: ws://localhost:%s/ws", *port)
+		log.Printf("Health check: http://localhost:%s/health", *port)
+		log.Printf("Game available at: http://localhost:%s/", *port)
+
+		if err := http.ListenAndServe(":"+*port, r); err != nil {
 			log.Fatal("HTTP Server failed to start:", err)
 		}
 		return
@@ -683,7 +685,7 @@ func main() {
 	}
 
 	server := &http.Server{
-		Addr:      ":" + httpsPort,
+		Addr:      ":" + *httpsPort,
 		Handler:   r,
 		TLSConfig: tlsConfig,
 		// Security timeouts
@@ -692,10 +694,10 @@ func main() {
 		IdleTimeout:  60 * time.Second,
 	}
 
-	log.Printf("Battleship server starting with HTTPS on port %s", httpsPort)
-	log.Printf("WebSocket endpoint: wss://localhost:%s/ws", httpsPort)
-	log.Printf("Health check: https://localhost:%s/health", httpsPort)
-	log.Printf("Game available at: https://localhost:%s/", httpsPort)
+	log.Printf("Battleship server starting with HTTPS on port %s", *httpsPort)
+	log.Printf("WebSocket endpoint: wss://localhost:%s/ws", *httpsPort)
+	log.Printf("Health check: https://localhost:%s/health", *httpsPort)
+	log.Printf("Game available at: https://localhost:%s/", *httpsPort)
 	log.Printf("Using certificate: %s", certFile)
 	log.Printf("Using private key: %s", keyFile)
 
